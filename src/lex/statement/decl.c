@@ -27,32 +27,14 @@ void cpy_all(tok_t* dest, tok_t* src) {
 }
 
 tok_t* lex_decl(proj_t* proj) {
-    static tok_t* nil; if (!nil)
-        nil = allocpy(&(tok_t){.len=6, .start="(nil)"}, sizeof(tok_t));
-    
     // <type> <ident>
-    tok_t* decl = proj->last_tok, *tok=lex_ident(proj), *oper, *oper1=NULL;
+    tok_t* decl = proj->last_tok, *tok=lex_ident(proj), *oper;
     check_if_declarable(tok);
     index_append((void***)&decl->contents, tok);
     cpy_all(decl, tok);
     decl->type = var_decl;
-    if (!(oper=lex_operator(proj))) return decl;
-    if (oper->type==oper_sbracket_open) {
-        // <type> <ident> [<val>,..]
-        index_append((void***)&decl->contents, oper);
-        for (;;) {
-            index_append((void***)&oper->contents, (tok=lex_value(proj))?tok:nil);
-            free(oper1);
-            if (!(oper1=lex_operator(proj))) lexer_error(tok?tok:oper, "operator was expected after this token");
-            if (oper1->type==oper_comma) continue;
-            break;
-        }
-        if (oper1->type!=oper_sbracket_close) lexer_error(oper, "closing bracket was expected instead");
-        free(oper1);
-        oper = lex_operator(proj);
-        if (!oper) return decl;
-    }
     // TODO: Also handle function declaration: (decl,..) statement
+    if (!(oper=lex_operator(proj))) return decl;
     if (oper->type!=oper_assign) return (undo(oper), decl);
     // = <val>;
     index_append((void***)&decl->contents, (tok=lex_value(proj)));

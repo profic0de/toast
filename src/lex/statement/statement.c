@@ -13,7 +13,6 @@ static void start() {
 
 tok_t* lex_statement(proj_t* proj) {
     tok_t* statement;
-    // TODO: "Migrate" to the lex_type function
     if (!(statement=lex_ident(proj))) {
         if (!(statement=lex_operator(proj))) return NULL;
         else if (statement->type==oper_semicolon) { statement->type=empty; goto ret; }

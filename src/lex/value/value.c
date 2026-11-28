@@ -45,8 +45,7 @@ tok_t* lex_value(proj_t* proj) {
                 if (!(value=lex_operator(proj))||value->type!=oper_rbracket_close)
                     lexer_error(tok, "The round bracket wasn't closed");
                 free(value);
-
-            } else lexer_error(tok, "Unexpected operator");
+            } else undo(tok);
         } else return NULL;
 
         index_append((void***)&val.contents, tok);
