@@ -21,14 +21,14 @@ tok_t* lex_type(proj_t* proj) {
     if (!(file=(val.file=file_top(proj)))) return NULL;
     val.line=file->contents.newlines;
     val.line_start=file->contents.line_start;
-    val.start=file->contents.ptr;
     tok_t* allocated_tok = get_tok(proj);
     if (allocated_tok) tok=allocated_tok;
     else tok = lex_ident(proj);
     if (!tok||!is_type[tok->type]) {
         if (allocated_tok) return (set_tok(proj), NULL);
         return (free(tok), NULL);
-    } val.len = tok->len;
+    } val.len = tok->len, val.start=file->contents.ptr;
+    // val.len isn't right
     tok_t* oper = NULL, *oper1=NULL, *val1 = NULL;
     // TODO: Make the [] be parsed properly
     if (!(oper=lex_operator(proj))) return (set_tok(proj), rtok(&val));

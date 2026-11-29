@@ -8,6 +8,7 @@
             "request": "launch",
             "program": "${workspaceFolder}/out",
             "cwd": "${workspaceFolder}",
+            "args": ["main.t"],
             "MIMode": "gdb",
             "miDebuggerPath": "/usr/bin/gdb",
             "preLaunchTask": "build",

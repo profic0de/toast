@@ -34,10 +34,12 @@ tok_t* lex_statement(proj_t* proj) {
 
     index_append((void***)&statement->contents, allocpy(statement, sizeof(tok_t)));
     
-    if (lex_type(proj)&&lex_decl(proj)) goto ret;
+    if (lex_type(proj)
+    &&lex_decl(proj)) goto ret;
     
     return (free(statement), NULL);
 ret:
+    // statement = proj->last_tok;
     size_t i = statement->file->tstack?(size_t)statement->file->tstack[1]:0;
     // debug(i);
     if (i==0) {
