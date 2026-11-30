@@ -37,7 +37,28 @@ tok_t* lex_decl(proj_t* proj) {
     decl.type = var_decl;
     // TODO: Also handle function declaration: (decl,..) statement
     if (!(oper=lex_operator(proj))) return rtok(&decl);
-    if (oper->type!=oper_assign) return (undo(oper), rtok(&decl));
+    if (oper->type==oper_rbracket_open) {
+        index_append((void***)&decl.contents, oper);
+        file_t* file = oper->file;
+        tok_t* comma = NULL;
+        decl.type = func_decl;
+        for (;;) {
+            // cycle through (param, ..)
+            if (!(comma=lex_operator(proj)))
+                lexer_error(oper, "Bracket was never closed");
+            if (comma->type==oper_rbracket_close) break;
+            if (comma->type!=oper_comma)
+                lexer_error(comma, "Unexpected operator");
+        } free(comma);
+        // only call this if function is actually being declared
+        // anonymous functions should not be counted and instead
+        // marked as var_decl
+        if (file->tstack&&(size_t)file->tstack[1])
+            lexer_error(tok, "A function can only be declared in the root scope");
+
+        return rtok(&decl);
+    } if (oper->type!=oper_assign)
+        return (undo(oper), rtok(&decl));
     // = <val>;
     index_append((void***)&decl.contents, (tok=lex_value(proj)));
     if (!tok) lexer_error(oper, "Empty value cannot be assigned");

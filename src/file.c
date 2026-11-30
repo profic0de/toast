@@ -38,9 +38,20 @@ file_t* open_file(proj_t* proj, char* path) {
     index_append((void***)&proj->fstack, file);
 
     tok_t* statement;
-    while ((statement = lex_statement(proj)))
+    while ((statement = lex_statement(proj))) 
+    #if true
         unfold(statement, 0);
-
+        size_t locals = (size_t)file->locals[1];
+        while ((statement = index_pop((void***)&file->locals))) {
+            if (statement->type==var_decl)
+                log("var: %.*s", (int)statement->len, statement->start);
+            if (statement->type==func_decl)
+                log("func: %.*s", (int)statement->len, statement->start);
+        }
+        file->locals[1] = (void*)locals;
+    #else
+        ;
+    #endif
     // unfold(&(tok_t){.contents=file->locals}, 0);
 
     free(file->tstack);
