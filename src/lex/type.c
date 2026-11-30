@@ -17,12 +17,9 @@ tok_t* lex_type(proj_t* proj) {
         nil = allocpy(&(tok_t){.len=6, .start="(nil)"}, sizeof(tok_t));
 
     if (!lex_spaces(proj)) return NULL;
-    tok_t val = {0}, *tok; file_t* file;
-    if (!(file=(val.file=file_top(proj)))) return NULL;
-    val.line=file->contents.newlines;
-    val.line_start=file->contents.line_start;
+    tok_t val = {0}, *tok;
     tok_t* tmp = tok=lex_ident(proj);
-    if (tok->type==kw_solid) 
+    if (tok->type==kw_solid)
         val.solid++, tok=lex_ident(proj);
     else tmp = NULL;
     if (!tok||!is_type[tok->type]) {
@@ -30,7 +27,7 @@ tok_t* lex_type(proj_t* proj) {
             lexer_error(tmp, "a declaration was expected after the solid token");
         return (free(tok), NULL);
     }
-    val.len = tok->len, val.start=tok->start;
+    cpy_all(&val, tok); free(tok);
     tok_t* oper = NULL, *oper1=NULL, *val1 = NULL;
     // TODO: Make the [] be parsed properly
     if (!(oper=lex_operator(proj))) return (set_tok(proj), rtok(&val));

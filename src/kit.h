@@ -49,5 +49,6 @@ void set_tok(proj_t* proj);
 void destroy(tok_t* tok);
 void undo(tok_t* tok);
 void unfold(tok_t* tok, size_t shift);
+void cpy_all(tok_t* dest, tok_t* src);
 
 #endif
