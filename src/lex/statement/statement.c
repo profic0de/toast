@@ -23,23 +23,13 @@ tok_t* lex_statement(proj_t* proj) {
             lex_block(proj);
             goto ret;
         } else lexer_error(statement, "no idea what this is for");
-    } if (statement->type==kw_solid) {
-        tok_t* tmp = statement;
-        if (!lex_type(proj))
-            lexer_error(tmp, "a declaration was expected after the solid token");
-        else statement=proj->last_tok, statement->solid++;
-        free(tmp);
-    }
-    proj->allocated_tok = statement;
-
-    index_append((void***)&statement->contents, allocpy(statement, sizeof(tok_t)));
+    } undo(statement);
     
-    if (lex_type(proj)
-    &&lex_decl(proj)) goto ret;
+    if (lex_type(proj)&&lex_decl(proj)) goto ret;
     
-    return (free(statement), NULL);
+    return NULL;
 ret:
-    // statement = proj->last_tok;
+    statement = proj->last_tok;
     size_t i = statement->file->tstack?(size_t)statement->file->tstack[1]:0;
     // debug(i);
     if (i==0) {

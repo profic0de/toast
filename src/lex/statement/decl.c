@@ -28,17 +28,19 @@ void cpy_all(tok_t* dest, tok_t* src) {
 
 tok_t* lex_decl(proj_t* proj) {
     // <type> <ident>
-    tok_t* decl = proj->last_tok, *tok=lex_ident(proj), *oper;
+    tok_t* type = proj->last_tok, decl = {0}, *tok=lex_ident(proj), *oper;
     check_if_declarable(tok);
-    index_append((void***)&decl->contents, tok);
-    cpy_all(decl, tok);
-    decl->type = var_decl;
+    decl.solid = type->solid;
+    index_append((void***)&decl.contents, type);
+    index_append((void***)&decl.contents, tok);
+    cpy_all(&decl, tok);
+    decl.type = var_decl;
     // TODO: Also handle function declaration: (decl,..) statement
-    if (!(oper=lex_operator(proj))) return decl;
-    if (oper->type!=oper_assign) return (undo(oper), decl);
+    if (!(oper=lex_operator(proj))) return rtok(&decl);
+    if (oper->type!=oper_assign) return (undo(oper), rtok(&decl));
     // = <val>;
-    index_append((void***)&decl->contents, (tok=lex_value(proj)));
+    index_append((void***)&decl.contents, (tok=lex_value(proj)));
     if (!tok) lexer_error(oper, "Empty value cannot be assigned");
     free(oper);
-    return decl;
+    return rtok(&decl);
 }

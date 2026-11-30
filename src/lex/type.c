@@ -21,14 +21,16 @@ tok_t* lex_type(proj_t* proj) {
     if (!(file=(val.file=file_top(proj)))) return NULL;
     val.line=file->contents.newlines;
     val.line_start=file->contents.line_start;
-    tok_t* allocated_tok = get_tok(proj);
-    if (allocated_tok) tok=allocated_tok;
-    else tok = lex_ident(proj);
+    tok_t* tmp = tok=lex_ident(proj);
+    if (tok->type==kw_solid) 
+        val.solid++, tok=lex_ident(proj);
+    else tmp = NULL;
     if (!tok||!is_type[tok->type]) {
-        if (allocated_tok) return (set_tok(proj), NULL);
+        if (val.solid)
+            lexer_error(tmp, "a declaration was expected after the solid token");
         return (free(tok), NULL);
-    } val.len = tok->len, val.start=file->contents.ptr;
-    // val.len isn't right
+    }
+    val.len = tok->len, val.start=tok->start;
     tok_t* oper = NULL, *oper1=NULL, *val1 = NULL;
     // TODO: Make the [] be parsed properly
     if (!(oper=lex_operator(proj))) return (set_tok(proj), rtok(&val));
@@ -45,6 +47,7 @@ tok_t* lex_type(proj_t* proj) {
         if (oper1->type!=oper_sbracket_close) lexer_error(oper, "closing bracket was expected instead");
         free(oper1);
     } else undo(oper);
-    
+
+    free(tmp);
     return rtok(&val);
 }
