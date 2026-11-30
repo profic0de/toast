@@ -25,7 +25,8 @@ tok_t* lex_statement(proj_t* proj) {
         } else lexer_error(statement, "no idea what this is for");
     } undo(statement);
     
-    if (lex_type(proj)&&lex_decl(proj)) goto ret;
+    proj->last_tok = NULL;
+    if (lex_type(proj)&&lex_decl(proj)) goto ret; else undo(proj->last_tok);
     
     return NULL;
 ret:
