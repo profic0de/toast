@@ -2,6 +2,7 @@
 
 void lex_block(proj_t* proj) {
     tok_t* statement = proj->last_tok, *tok;
+
     statement->type = statement_block;
     tok_t* sfst = allocpy(&(tok_t){.type=sfs}, sizeof(tok_t));
     index_append((void***)&statement->file->tstack, sfst);
@@ -13,6 +14,7 @@ void lex_block(proj_t* proj) {
 
     while ((tok=index_pop((void***)&statement->file->tstack))&&tok!=sfst);
 
+    proj->last_tok = statement;
     // ((size_t*)statement->file->tstack)[1] = index;
     // memset(((void**)statement->file->tstack)+2+index, 0, (((size_t*)statement->file->tstack)[0]-index)*sizeof(void*));
     free(sfst);
