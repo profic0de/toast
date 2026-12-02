@@ -19,6 +19,7 @@ tok_t* lex_type(proj_t* proj) {
     if (!lex_spaces(proj)) return NULL;
     tok_t val = {0}, *tok;
     tok_t* tmp = tok=lex_ident(proj);
+    if (!tok) return NULL;
     if (tok->type==kw_solid)
         val.solid++, tok=lex_ident(proj);
     else tmp = NULL;

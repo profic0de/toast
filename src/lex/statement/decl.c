@@ -28,7 +28,10 @@ void cpy_all(tok_t* dest, tok_t* src) {
 
 tok_t* lex_decl(proj_t* proj) {
     // <type> <ident>
-    tok_t* type = proj->last_tok, decl = {0}, *tok=lex_ident(proj), *oper;
+    tok_t* type = lex_type(proj), decl = {0};
+    if (!type) return NULL;
+    tok_t* tok=lex_ident(proj), *oper;
+    if (!tok) lexer_error(type, "An identifier was expected afterwards");
     check_if_declarable(tok);
     decl.solid = type->solid;
     index_append((void***)&decl.contents, type);
@@ -42,24 +45,37 @@ tok_t* lex_decl(proj_t* proj) {
         file_t* file = oper->file;
         tok_t* comma = NULL, *param;
         decl.type = func_decl;
+
+        tok_t* sfst = allocpy(&(tok_t){.type=sfs}, sizeof(tok_t));
+        index_append((void***)&file->tstack, sfst);
         for (;;) {
             // cycle through (param, ..)
-            // if (!(tok=lex_decl(proj))) {
-            //     index_append((void***)&oper->contents, tok);
-            // }
+            // TODO: Fix this so it works
+            if (!(param=lex_decl(proj)))
+                lexer_error(comma?comma:tok, "A parameter was expected");
+            index_append((void***)&oper->contents, param);
             if (!(comma=lex_operator(proj)))
                 lexer_error(oper, "Bracket was never closed");
             if (comma->type==oper_rbracket_close) break;
             if (comma->type!=oper_comma)
                 lexer_error(comma, "A comma was expected here");
         } free(comma);
+        while ((param=index_pop((void***)&file->tstack))&&param!=sfst); free(sfst);
+        if (type->type==kw_func) {
+            if (!(param = lex_statement(proj))) lexer_error(tok, "");
+            index_append((void***)&decl.contents, param);
+            return rtok(&decl);
+        }
+        decl.type = var_decl;
+        if (!(oper = lex_operator(proj)))
+            return rtok(&decl);
         // only call this if function is actually being declared
         // anonymous functions should not be counted and instead
         // marked as var_decl
-        if (file->tstack&&(size_t)file->tstack[1])
-            lexer_error(tok, "A function can only be declared in the root scope");
+        // if (file->tstack&&(size_t)file->tstack[1])
+        //     lexer_error(tok, "A function can only be declared in the root scope");
 
-        return rtok(&decl);
+        // return rtok(&decl);
     } if (oper->type!=oper_assign)
         return (undo(oper), rtok(&decl));
     // = <val>;
