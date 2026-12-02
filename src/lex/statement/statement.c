@@ -19,7 +19,6 @@ tok_t* lex_statement(proj_t* proj) {
 
         if (!(statement=lex_operator(proj))) return NULL;
         else if (statement->type==oper_semicolon) statement->type=empty;
-        // else if (statement->type==oper_cbracket_close) goto ret;
         else if (statement->type==oper_cbracket_close) return statement;
         else if (statement->type==oper_cbracket_open) lex_block(proj);
         else lexer_error(statement, "no idea what this is for");
@@ -27,9 +26,7 @@ tok_t* lex_statement(proj_t* proj) {
         goto ret;
     } undo(statement);
     
-    proj->last_tok = NULL;
     if (lex_type(proj)&&lex_decl(proj)) goto ret; else undo(proj->last_tok);
-    
     
     return NULL;
 ret:

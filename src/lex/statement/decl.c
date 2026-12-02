@@ -40,10 +40,13 @@ tok_t* lex_decl(proj_t* proj) {
     if (oper->type==oper_rbracket_open) {
         index_append((void***)&decl.contents, oper);
         file_t* file = oper->file;
-        tok_t* comma = NULL;
+        tok_t* comma = NULL, *param;
         decl.type = func_decl;
         for (;;) {
             // cycle through (param, ..)
+            // if (!(tok=lex_decl(proj))) {
+            //     index_append((void***)&oper->contents, tok);
+            // }
             if (!(comma=lex_operator(proj)))
                 lexer_error(oper, "Bracket was never closed");
             if (comma->type==oper_rbracket_close) break;
