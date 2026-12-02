@@ -48,7 +48,7 @@ tok_t* lex_decl(proj_t* proj) {
                 lexer_error(oper, "Bracket was never closed");
             if (comma->type==oper_rbracket_close) break;
             if (comma->type!=oper_comma)
-                lexer_error(comma, "Unexpected operator");
+                lexer_error(comma, "A comma was expected here");
         } free(comma);
         // only call this if function is actually being declared
         // anonymous functions should not be counted and instead

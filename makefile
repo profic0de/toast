@@ -39,7 +39,7 @@ prod:
 debug:
 	gcc $(ARGS) -o $(OUT) -g $(SRC)
 	@echo --------------------
-	@./$(OUT) $(PROGRAM_ARGS)
+# 	@./$(OUT) $(PROGRAM_ARGS)
 
 clean:
 	@rm -rf $(OUT)

@@ -14,15 +14,17 @@ static void start() {
 tok_t* lex_statement(proj_t* proj) {
     tok_t* statement;
     if (!(statement=lex_ident(proj))) {
+        void lex_block(proj_t* proj);
+        proj->last_tok = statement;
+
         if (!(statement=lex_operator(proj))) return NULL;
-        else if (statement->type==oper_semicolon) { statement->type=empty; goto ret; }
-        else if (statement->type==oper_cbracket_close) goto ret;
-        else if (statement->type==oper_cbracket_open) {
-            proj->last_tok = statement;
-            void lex_block(proj_t* proj);
-            lex_block(proj);
-            goto ret;
-        } else lexer_error(statement, "no idea what this is for");
+        else if (statement->type==oper_semicolon) statement->type=empty;
+        // else if (statement->type==oper_cbracket_close) goto ret;
+        else if (statement->type==oper_cbracket_close) return statement;
+        else if (statement->type==oper_cbracket_open) lex_block(proj);
+        else lexer_error(statement, "no idea what this is for");
+
+        goto ret;
     } undo(statement);
     
     proj->last_tok = NULL;
