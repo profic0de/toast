@@ -38,7 +38,6 @@ tok_t* lex_decl(proj_t* proj) {
     index_append((void***)&decl.contents, tok);
     cpy_all(&decl, tok);
     decl.type = var_decl;
-    // TODO: Also handle function declaration: (decl,..) statement
     if (!(oper=lex_operator(proj))) return rtok(&decl);
     if (oper->type==oper_rbracket_open) {
         index_append((void***)&decl.contents, oper);
@@ -51,7 +50,6 @@ tok_t* lex_decl(proj_t* proj) {
         index_append((void***)&file->tstack, sfst);
         for (;;) {
             // cycle through (param, ..)
-            // TODO: Fix this so it works
             if (!(param=lex_decl(proj))&&comma)
                 lexer_error(comma?comma:tok, "A parameter was expected");
             index_append((void***)&oper->contents, param);

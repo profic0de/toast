@@ -30,7 +30,6 @@ tok_t* lex_type(proj_t* proj) {
     }
     cpy_all(&val, tok); free(tok);
     tok_t* oper = NULL, *oper1=NULL, *val1 = NULL;
-    // TODO: Make the [] be parsed properly
     if (!(oper=lex_operator(proj))) return (set_tok(proj), rtok(&val));
     if (oper->type==oper_sbracket_open) {
         // <type> <ident> [<val>,..]
