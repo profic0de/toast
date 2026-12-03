@@ -46,26 +46,34 @@ tok_t* lex_decl(proj_t* proj) {
         tok_t* comma = NULL, *param;
         decl.type = func_decl;
 
+        size_t i = file->tstack?(size_t)file->tstack[1]:0;
         tok_t* sfst = allocpy(&(tok_t){.type=sfs}, sizeof(tok_t));
         index_append((void***)&file->tstack, sfst);
         for (;;) {
             // cycle through (param, ..)
             // TODO: Fix this so it works
-            if (!(param=lex_decl(proj)))
+            if (!(param=lex_decl(proj))&&comma)
                 lexer_error(comma?comma:tok, "A parameter was expected");
             index_append((void***)&oper->contents, param);
+            index_append((void***)&file->tstack, param);
+            free(comma);
             if (!(comma=lex_operator(proj)))
                 lexer_error(oper, "Bracket was never closed");
             if (comma->type==oper_rbracket_close) break;
             if (comma->type!=oper_comma)
                 lexer_error(comma, "A comma was expected here");
         } free(comma);
-        while ((param=index_pop((void***)&file->tstack))&&param!=sfst); free(sfst);
         if (type->type==kw_func) {
-            if (!(param = lex_statement(proj))) lexer_error(tok, "");
+            if (!(param = lex_statement(proj)))
+                lexer_error(tok, "A statement is mandatory to a function declaration");
             index_append((void***)&decl.contents, param);
+            if (i)
+                lexer_error(tok, "Functions can only be declared in the root scope");
+
+            while ((param=index_pop((void***)&file->tstack))&&param!=sfst); free(sfst);
             return rtok(&decl);
         }
+        while ((param=index_pop((void***)&file->tstack))&&param!=sfst); free(sfst);
         decl.type = var_decl;
         if (!(oper = lex_operator(proj)))
             return rtok(&decl);
