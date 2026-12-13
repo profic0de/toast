@@ -1,8 +1,9 @@
 #include "statement.h"
 
+
 void check_if_declarable(tok_t* tok) {
-    file_t* file = tok->file;
     char* msg = "This identifier is already being used";
+    file_t* file = tok->file;
     if (tok->type==ident) return;
     if (tok->type==type_ident||tok->type==func_ident) {
         tok_t** tstack = file->locals;
@@ -16,6 +17,8 @@ void check_if_declarable(tok_t* tok) {
         } if (++i) {
             if (tok->type==type_ident)
                 lexer_error(tok, msg);
+
+            // TODO: make this fail if it's empty but it's trying to declare a variable
             
             tok_t* declared_at = tstack[i+1];
             tok->declared_at = declared_at;
@@ -48,6 +51,7 @@ void cpy_all(tok_t* dest, tok_t* src) {
 }
 
 tok_t* lex_decl(proj_t* proj) {
+    char* msg = "This identifier is already being used for a function declaration";
     // <type> <ident>
     tok_t* type = lex_type(proj), decl = {0};
     if (!type) return NULL;
@@ -104,7 +108,10 @@ tok_t* lex_decl(proj_t* proj) {
         //     lexer_error(tok, "A function can only be declared in the root scope");
 
         // return rtok(&decl);
-    } if (oper->type!=oper_assign)
+    }
+    if (tok->declared_at&&tok->declared_at->type==func_decl)
+        lexer_error(tok, msg);
+    if (oper->type!=oper_assign)
         return (undo(oper), rtok(&decl));
     // = <val>;
     index_append((void***)&decl.contents, (tok=lex_value(proj)));
