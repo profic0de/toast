@@ -3,8 +3,29 @@
 void check_if_declarable(tok_t* tok) {
     file_t* file = tok->file;
     char* msg = "This identifier is already being used";
-    if (tok->type==ident||tok->type==type_ident||tok->type==func_ident) return;
-    if (tok->type==var_ident) {
+    if (tok->type==ident) return;
+    if (tok->type==type_ident||tok->type==func_ident) {
+        tok_t** tstack = file->locals;
+
+        size_t i = tstack?(size_t)tstack[1]:0;
+    // checking if anything with this name is declared in the current stack frame
+        tok_t* t; while (i--) {
+            t = tstack[i+2];
+            if (t->type==type_decl&&!strncmp(t->start, tok->start, min(t->len, tok->len))) break;
+            if (t->type==func_decl&&!strncmp(t->start, tok->start, min(t->len, tok->len))) break;
+        } if (++i) {
+            if (tok->type==type_ident)
+                lexer_error(tok, msg);
+            
+            tok_t* declared_at = tstack[i+1];
+            tok->declared_at = declared_at;
+            size_t i = (size_t)declared_at->contents[0];
+
+            if (declared_at->contents[i+2]->type)
+                lexer_error(tok, msg);
+        }
+
+    } else if (tok->type==var_ident) {
         tok_t** tstack = file->tstack;
         if (!tstack||!(size_t)tstack[1]) lexer_error(tok, msg);
         size_t i = (size_t)tstack[1];
@@ -49,6 +70,7 @@ tok_t* lex_decl(proj_t* proj) {
         tok_t* sfst = allocpy(&(tok_t){.type=sfs}, sizeof(tok_t));
         index_append((void***)&file->tstack, sfst);
         for (;;) {
+            // TODO: Detect function's parameter compatibility with declared_at and make it so this declaration populates that struct
             // cycle through (param, ..)
             if (!(param=lex_decl(proj))&&comma)
                 lexer_error(comma?comma:tok, "A parameter was expected");

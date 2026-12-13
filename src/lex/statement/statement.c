@@ -27,6 +27,7 @@ tok_t* lex_statement(proj_t* proj) {
     } undo(statement);
     
     if (lex_decl(proj)) goto ret;
+    //TODO: Expressions
     
     return NULL;
 ret:

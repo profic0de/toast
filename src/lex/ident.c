@@ -41,7 +41,9 @@ tok_t* lex_ident(proj_t* proj) {
                 tok.type = type_ident;
             else if (t->type==func_decl&&!strncmp(t->start, tok.start, min(t->len, tok.len)))
                 tok.type = func_ident;
+            tok.declared_at = t;
             if (tok.type!=ident) break;
+            tok.declared_at = NULL;
         }
     } if (file->tstack) {
         uint8_t type = tok.type;

@@ -42,6 +42,7 @@ typedef struct token {
     size_t line;
     char* line_start;
     tok_t** contents;
+    tok_t* declared_at;
     bool solid;
 } tok_t;
 
