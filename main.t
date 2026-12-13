@@ -6,6 +6,8 @@ u16 v = 1 + 2
 # a = b + c
 func a();
 
+func a = 1
+
 func a() {
     func b = 2
     
