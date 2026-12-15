@@ -26,7 +26,7 @@ tok_t* lex_type(proj_t* proj) {
     if (!tok||!is_type[tok->type]) {
         if (val.solid)
             lexer_error(tmp, "a declaration was expected after the solid token");
-        return (free(tok), NULL);
+        return (undo(tok), NULL);
     }
     cpy_all(&val, tok); free(tok);
     tok_t* oper = NULL, *oper1=NULL, *val1 = NULL;

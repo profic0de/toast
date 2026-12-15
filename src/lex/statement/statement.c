@@ -27,8 +27,22 @@ tok_t* lex_statement(proj_t* proj) {
     } undo(statement);
     
     if (lex_decl(proj)) goto ret;
-    //TODO: Expressions
+    if (lex_expr(proj)) goto ret;
+    // if (lex_ctrl(proj)) goto ret;
     
+    // EOF check
+    if (!lex_spaces(proj)) return NULL;
+
+    file_t* file = file_top(proj);
+    tok_t error = {
+        .file = file,
+        .start = file->contents.ptr,
+        .line = file->contents.newlines,
+        .line_start = file->contents.line_start,
+    };
+
+    lexer_error(&error, "EOF was not reached but this was left unparsed");
+
     return NULL;
 ret:
     statement = proj->last_tok;

@@ -41,6 +41,7 @@ file_t* open_file(proj_t* proj, char* path) {
     while ((statement = lex_statement(proj))) 
     #if true
         unfold(statement, 0);
+
         size_t locals = (size_t)file->locals[1];
         while ((statement = index_pop((void***)&file->locals))) {
             if (statement->type==var_decl)

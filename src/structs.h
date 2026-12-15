@@ -15,10 +15,10 @@ typedef struct token {
         //      > ident.c:3
         empty, ident, type, sfs, // stack frame start
         var_ident, type_ident, func_ident,
-        var_decl, type_decl,
+        var_decl, type_decl, function_forward, type_forward,
         func_decl, statement_block,
         declaration, value, numeric_value,
-        node_value,
+        node_value, expression,
         kw, // oder sensitive
             kw_func, kw_return,
             kw_var, kw_let, kw_type,

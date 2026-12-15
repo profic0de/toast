@@ -74,7 +74,6 @@ tok_t* lex_decl(proj_t* proj) {
         tok_t* sfst = allocpy(&(tok_t){.type=sfs}, sizeof(tok_t));
         index_append((void***)&file->tstack, sfst);
         for (;;) {
-            // TODO: Detect function's parameter compatibility with declared_at and make it so this declaration populates that struct
             // cycle through (param, ..)
             if (!(param=lex_decl(proj))&&comma)
                 lexer_error(comma?comma:tok, "A parameter was expected");
