@@ -30,9 +30,18 @@ tok_t* lex_type(proj_t* proj) {
     }
     cpy_all(&val, tok); free(tok);
     tok_t* oper = NULL, *oper1=NULL, *val1 = NULL;
-    if (!(oper=lex_operator(proj))) return (set_tok(proj), rtok(&val));
+    if (!(oper=lex_operator(proj))) return rtok(&val);
+
+    if (val.type==kw_func&&oper->type==oper_colon) {
+        tok = lex_ident(proj);
+        index_append((void***)&val.contents, tok);
+
+        free(oper);
+        if (!(oper=lex_operator(proj))) return rtok(&val);
+    }
+
     if (oper->type==oper_sbracket_open) {
-        // <type> <ident> [<val>,..]
+        // <type> [<val>,..]
         index_append((void***)&val.contents, oper);
         for (;;) {
             index_append((void***)&oper->contents, (val1=lex_value(proj))?val1:nil);
