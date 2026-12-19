@@ -14,7 +14,7 @@ typedef struct token {
         //      > statement.c:6
         //      > ident.c:3
         empty, ident, type, sfs, // stack frame start
-        var_ident, type_ident, func_ident,
+        var_ident, type_ident, func_ident, func_call,
         var_decl, type_decl, function_forward, type_forward,
         func_decl, statement_block,
         declaration, value, numeric_value,
@@ -30,7 +30,7 @@ typedef struct token {
             oper_rbracket_open, oper_rbracket_close, // round brackets '()'
             oper_sbracket_open, oper_sbracket_close, // square brackets '[]'
             oper_cbracket_open, oper_cbracket_close, // curly brackets '{}'
-            oper_comma,
+            oper_comma, oper_colon,
 
             oper_incr, oper_incr_early, oper_incr_late,
             oper_addition, oper_substraction, 

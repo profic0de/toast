@@ -27,11 +27,26 @@ tok_t* lex_value(proj_t* proj) {
     for (;;) {
         if (!lex_spaces(proj)) return lexer_error(&val, "Unexpected EOF");
         char* ptr = file->contents.ptr;
-        //TODO: Parse more stuff like functions arrays etc.
+        //TODO: Parse more stuff like type translation, arrays etc.
         if (isdigit(ptr[0])||ptr[0]=='.') tok=lex_num(proj);
         else if (isalpha(ptr[0])) {
             tok=lex_ident(proj);
-            if (tok->type==type_ident||tok->type==type)
+            if (tok->type==func_ident) {
+                tok->type = func_call;
+                tok_t* oper = lex_operator(proj);
+                if (oper&&oper->type==oper_rbracket_open) {
+                    index_append((void***)&tok->contents, oper);
+                    for (;;) {
+                        tok_t* val = lex_value(proj);
+                        if (!val&&oper->type==oper_comma)
+                            lexer_error(oper, "A value was expected here");
+                        index_append((void***)&tok->contents, val);
+                        oper = lex_operator(proj);
+                        if (!oper||oper->type!=oper_comma) break;
+                    } if (!oper||oper->type!=oper_rbracket_close)
+                        lexer_error(tok->contents[2], "Round bracket was never closed");
+                } else undo(oper);
+            } else if (tok->type==type_ident||tok->type==type)
                 lexer_error(tok, "A type cannot be a value");
         } else if ((tok=lex_operator(proj))) {
             if (tok->type==oper_rbracket_open) {
