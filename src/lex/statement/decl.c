@@ -26,6 +26,7 @@ void check_if_declarable(tok_t* tok) {
 
             if (declared_at->contents[i+2]->type)
                 lexer_error(tok, msg);
+
         }
 
     } else if (tok->type==var_ident) {
@@ -90,8 +91,10 @@ tok_t* lex_decl(proj_t* proj) {
             if (!(param = lex_statement(proj)))
                 lexer_error(tok, "A statement is mandatory to a function declaration");
             index_append((void***)&decl.contents, param);
-            if (i)
-                lexer_error(tok, "Functions can only be declared in the root scope");
+            if (i) lexer_error(tok, "Functions can only be declared in the root scope");
+
+            if (tok->declared_at&&!tok->declared_at->contents[((size_t)tok->declared_at->contents[0])+2]->type&&!param->type)
+                lexer_error(param, "A function's declaration can be only forwarded once");
 
             while ((param=index_pop((void***)&file->tstack))&&param!=sfst); free(sfst);
             return rtok(&decl);
