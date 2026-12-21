@@ -12,8 +12,12 @@ static void start() {
 }
 
 tok_t* lex_statement(proj_t* proj) {
-    tok_t* statement;
-    if (!(statement=lex_ident(proj))) {
+    tok_t* statement = NULL;
+    if (!lex_spaces(proj)) return NULL;
+    char ch = file_top(proj)->contents.ptr[0];
+
+    if (isdigit(ch));
+    else if (!(statement=lex_ident(proj))) {
         void lex_block(proj_t* proj);
         proj->last_tok = statement;
 
@@ -28,8 +32,8 @@ tok_t* lex_statement(proj_t* proj) {
     
     if (lex_decl(proj)) goto ret;
     if (lex_expr(proj)) goto ret;
-    // if (lex_ctrl(proj)) goto ret;
-    
+    if (lex_ctrl(proj)) goto ret;
+
     // EOF check
     if (!lex_spaces(proj)) return NULL;
 

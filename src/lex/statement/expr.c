@@ -16,12 +16,13 @@ tok_t* lex_expr(proj_t* proj) {
     tok_t* val = lex_value(proj);
     
     if (!val) return NULL;
-    tok_t* oper = lex_operator(proj);
-    if (!oper||!opers[oper->type])
-        return undo(oper), undo(val), NULL;
-
     cpy_all(&expr, val); expr.type = expression;
     index_append((void***)&expr.contents, val);
+
+    tok_t* oper = lex_operator(proj);
+    if (!oper||!opers[oper->type])
+        return undo(oper), rtok(&expr);
+
     index_append((void***)&expr.contents, oper);
     if (oper) {
         val = lex_value(proj);
