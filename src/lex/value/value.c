@@ -30,7 +30,7 @@ tok_t* lex_value(proj_t* proj) {
         //TODO: Parse more stuff like type translation, arrays etc.
         // log("%c", ptr[0]);
         if (isdigit(ptr[0])||ptr[0]=='.') tok=lex_num(proj);
-        else if (isalpha(ptr[0])) {
+        else if (isalpha(ptr[0])||ptr[0]=='_') {
             tok=lex_ident(proj);
             if (!tok) return NULL;
             else if (tok->type==func_ident) {
@@ -53,7 +53,7 @@ tok_t* lex_value(proj_t* proj) {
                 } else undo(oper);
             } else if (tok->type==type_ident||tok->type==type)
                 lexer_error(tok, "A type cannot be a value");
-            else return (undo(tok), NULL);
+            else if (tok->type!=var_ident) return (undo(tok), NULL);
         } else if ((tok=lex_operator(proj))) {
             if (tok->type==oper_rbracket_open) {
                 tok_t* value = lex_value(proj);

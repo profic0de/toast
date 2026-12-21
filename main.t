@@ -13,6 +13,7 @@ func a() {
     func b = 2
     a()
    
+   return 0
 }
-func fn = [1,2]
-0
+func _fn = [1,2]
+_fn = 0

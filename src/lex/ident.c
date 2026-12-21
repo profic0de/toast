@@ -17,7 +17,7 @@ tok_t* lex_ident(proj_t* proj) {
     tok.line       = file->contents.newlines;
     tok.line_start = file->contents.line_start;
     tok.type       = ident;
-    if (!isalpha(file->contents.ptr[0])) return NULL;
+    if (!isalpha(file->contents.ptr[0])&&file->contents.ptr[0]!='_') return NULL;
     while (isalnum(*++file->contents.ptr)||file->contents.ptr[0]=='_');
     tok.len        = file->contents.ptr-tok.start;
 

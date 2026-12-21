@@ -34,6 +34,9 @@ tok_t* lex_statement(proj_t* proj) {
     if (lex_expr(proj)) goto ret;
     if (lex_ctrl(proj)) goto ret;
 
+    if ((statement=lex_ident(proj)))
+        lexer_error(statement, "This is an expresion with no impact so please remove it");
+
     // EOF check
     if (!lex_spaces(proj)) return NULL;
 
@@ -45,6 +48,7 @@ tok_t* lex_statement(proj_t* proj) {
         .line_start = file->contents.line_start,
     };
 
+    log("The following error is a compiler's malfunction please report it");
     lexer_error(&error, "EOF was not reached but this was left unparsed");
 
     return NULL;
