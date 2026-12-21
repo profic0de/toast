@@ -66,6 +66,19 @@ tok_t* lex_value(proj_t* proj) {
                 if (!(value=lex_operator(proj))||value->type!=oper_rbracket_close)
                     lexer_error(tok, "The round bracket wasn't closed");
                 free(value);
+            } else if (tok->type==oper_sbracket_open) {
+                tok_t* oper = NULL, *value = NULL;
+                while ((value=lex_value(proj))) {
+                    free(oper);
+                    index_append((void***)&tok->contents, value);
+
+                    oper = lex_operator(proj);
+                    if (!oper||oper->type!=oper_comma) break;
+                } if (!value&&oper&&oper->type!=oper_sbracket_close)
+                    lexer_error(tok, "A value was expected afterwards");
+                else if (value&&!oper)
+                    lexer_error(tok, "The square bracket wasn't closed");
+                free(oper);
             } else return (undo(tok), NULL);
         } else return NULL;
 
