@@ -6,14 +6,12 @@ func:u8[] a();
 u16 v = 1 + 2 + a()
 u16 r = a()
 
-return;
-0
-
 func a() {
     func b = 2
     a()
-   
-   return 0
+
+    return;
+    a = 2
 }
 func _fn = [1,2]
 _fn = 0

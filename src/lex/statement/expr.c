@@ -20,9 +20,11 @@ tok_t* lex_expr(proj_t* proj) {
     index_append((void***)&expr.contents, val);
 
     tok_t* oper = lex_operator(proj);
-    if (!oper||!opers[oper->type])
-        return undo(oper), rtok(&expr);
-
+    if (!oper||!opers[oper->type]) {
+        size_t i = expr.file->tstack?(size_t)expr.file->tstack[1]:0;
+        if (i) return undo(oper), rtok(&expr);
+        lexer_error(val, "Single expression are not possible in root scope");
+    }
     index_append((void***)&expr.contents, oper);
     if (oper) {
         val = lex_value(proj);

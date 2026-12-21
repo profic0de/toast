@@ -3,7 +3,7 @@
 static size_t kws[] = {
     s8("func"), s8("return"),
     s8("var"), s8("let"), s8("type"),
-    s8("solid"), s8("sol"),
+    s8("solid"), s8("sol"), s8("if"),
     s8("u8"), s8("u16"), s8("u32"), s8("u64"),
     s8("i8"), s8("i16"), s8("i32"), s8("i64"),
 };

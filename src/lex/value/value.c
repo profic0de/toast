@@ -68,6 +68,7 @@ tok_t* lex_value(proj_t* proj) {
                 free(value);
             } else if (tok->type==oper_sbracket_open) {
                 tok_t* oper = NULL, *value = NULL;
+                tok->type = array_value;
                 while ((value=lex_value(proj))) {
                     free(oper);
                     index_append((void***)&tok->contents, value);
